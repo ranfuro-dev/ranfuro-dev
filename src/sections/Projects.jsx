@@ -15,6 +15,7 @@ const projects = [
         title: "Rebyulusyon",
         description: "A web-based study platform for Filipino students to create subject-based flashcard reviewers, study with interactive cards, and track their learning progress. Users can keep reviewers private or share them publicly.",
         image: "/images/rebyulusyon.png",
+        hoverImage: "/images/rebyulusyon-dark.png",
         tags: ["C#", "HTML", "CSS", "JavaScript", "ASP.NET Core Razor Pages", "ASP.NET Core Identity", "PostgreSQL", "Supabase", "EF Core", "Docker", "Render", "EmailJS"],
         link: "https://rebyulusyon.onrender.com/",
         github: "https://github.com/ranfuro-dev/Rebyulusyon", 
@@ -47,11 +48,21 @@ export const Projects = () =>
                         style={{ animationDelay: `${(idx + 1) * 100}ms` }}>
                             {/* Image */}
                           <div className="relative overflow-hidden aspect-video">
-                            <img src={project.image} 
-                            alt={project.title} 
+                            <img src={project.image}
+                            alt={project.title}
                             loading="lazy"
                             decoding="async"
-                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"/>
+                            className={`absolute inset-0 w-full h-full object-cover transition-[opacity,transform] duration-500 motion-reduce:transition-none group-hover:scale-105 ${project.hoverImage ? "group-hover:opacity-0" : ""}`}/>
+                            {project.hoverImage && (
+                              <img
+                                src={project.hoverImage}
+                                alt=""
+                                aria-hidden="true"
+                                loading="lazy"
+                                decoding="async"
+                                className="absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-500 motion-reduce:transition-none group-hover:opacity-100"
+                              />
+                            )}
                             <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent opacity-60"/>
                             {/* Overlay Links */}
                             <div className="absolute inset-0 flex items-center justify-center gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
