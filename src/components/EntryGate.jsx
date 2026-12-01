@@ -72,12 +72,19 @@ const isDrawnLetterF = (strokes) => {
 
 export const EntryGate = ({ onEnter }) => {
   const canvasRef = useRef(null);
+  const gateRef = useRef(null);
+  const enterButtonRef = useRef(null);
   const strokesRef = useRef([]);
   const drawingRef = useRef(false);
+  const entryStartedRef = useRef(false);
   const [hasDrawing, setHasDrawing] = useState(false);
   const [isLetterF, setIsLetterF] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [isExiting, setIsExiting] = useState(false);
+
+  useEffect(() => {
+    enterButtonRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     if (hasDrawing) return undefined;
@@ -141,15 +148,21 @@ export const EntryGate = ({ onEnter }) => {
     context.stroke();
   };
 
+  const enterPortfolio = () => {
+    if (entryStartedRef.current) return;
+    entryStartedRef.current = true;
+    setIsExiting(true);
+
+    const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    window.setTimeout(onEnter, prefersReducedMotion ? 0 : 700);
+  };
+
   const finishDrawing = () => {
     if (!drawingRef.current) return;
     drawingRef.current = false;
     const completedF = isDrawnLetterF(strokesRef.current);
     setIsLetterF(completedF);
-    if (completedF) {
-      setIsExiting(true);
-      window.setTimeout(onEnter, 700);
-    }
+    if (completedF) enterPortfolio();
   };
 
   const clearDrawing = () => {
@@ -161,13 +174,40 @@ export const EntryGate = ({ onEnter }) => {
     setShowHint(false);
   };
 
-  const skipEntry = () => {
-    setIsExiting(true);
-    window.setTimeout(onEnter, 700);
+  const handleGateKeyDown = (event) => {
+    if (event.key === "Tab") {
+      const buttons = [...gateRef.current.querySelectorAll("button:not(:disabled)")];
+      const firstButton = buttons[0];
+      const lastButton = buttons.at(-1);
+
+      if (event.shiftKey && document.activeElement === firstButton) {
+        event.preventDefault();
+        lastButton.focus();
+      } else if (!event.shiftKey && document.activeElement === lastButton) {
+        event.preventDefault();
+        firstButton.focus();
+      }
+      return;
+    }
+
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
+    if (["Shift", "Control", "Alt", "Meta", "CapsLock", "F5", "Backspace", "Delete"].includes(event.key)) return;
+
+    if (event.key.length === 1 || ["Enter", "Escape"].includes(event.key)) {
+      event.preventDefault();
+      enterPortfolio();
+    }
   };
 
   return (
-    <div className={`fixed inset-0 z-[100] overflow-hidden bg-black/70 backdrop-blur-3xl ${isExiting ? "animate-fade-out" : ""}`}>
+    <div
+      ref={gateRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Portfolio entry screen"
+      onKeyDown={handleGateKeyDown}
+      className={`fixed inset-0 z-[100] overflow-hidden bg-black/70 backdrop-blur-3xl ${isExiting ? "animate-fade-out" : ""}`}
+    >
       <div aria-hidden="true" className="absolute inset-0 animate-background-pulse">
         <div
           className="absolute -inset-[12%] animate-water-flow"
@@ -190,7 +230,7 @@ export const EntryGate = ({ onEnter }) => {
 
       <canvas
         ref={canvasRef}
-        aria-label="Full screen drawing area. Draw the letter F using a mouse or finger."
+        aria-hidden="true"
         className="absolute inset-0 h-full w-full touch-none cursor-crosshair"
         onPointerDown={startDrawing}
         onPointerMove={continueDrawing}
@@ -199,8 +239,8 @@ export const EntryGate = ({ onEnter }) => {
       />
 
       {showHint && !hasDrawing && (
-        <p className="pointer-events-none absolute left-1/2 top-8 z-10 w-[90%] -translate-x-1/2 text-center text-sm text-white/70 animate-pulse sm:top-10 sm:text-base" role="status">
-          Write F to enter my portfolio: one tall line with a top bar and a middle bar.
+        <p className="pointer-events-none absolute left-1/2 top-8 z-10 w-[90%] -translate-x-1/2 text-center text-sm text-white/80 animate-pulse motion-reduce:animate-none sm:top-10 sm:text-base" role="status">
+          Draw F or press any key to enter, or use the button below.
         </p>
       )}
 
@@ -210,23 +250,25 @@ export const EntryGate = ({ onEnter }) => {
         </p>
       )}
 
-      {hasDrawing && (
+      <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 items-center gap-3 sm:bottom-10">
+        {hasDrawing && (
+          <button
+            type="button"
+            onClick={clearDrawing}
+            className="rounded-full px-5 py-3 text-sm text-white/75 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          >
+            Clear
+          </button>
+        )}
         <button
+          ref={enterButtonRef}
           type="button"
-          onClick={clearDrawing}
-          className="absolute bottom-6 right-6 z-10 rounded-full px-4 py-2 text-sm text-white/65 transition hover:text-white sm:bottom-10 sm:right-10"
+          onClick={enterPortfolio}
+          className="rounded-full bg-primary px-7 py-3 font-medium text-primary-foreground shadow-lg shadow-primary/30 transition hover:-translate-y-0.5 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black"
         >
-          Clear
+          Enter portfolio
         </button>
-      )}
-      <button
-        type="button"
-        onClick={skipEntry}
-        aria-label="Skip the drawing intro and enter the portfolio"
-        className="absolute bottom-6 left-6 z-10 rounded-full px-4 py-2 text-sm text-white/65 underline-offset-4 transition hover:text-white hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:bottom-10 sm:left-10"
-      >
-        Skip intro
-      </button>
+      </div>
     </div>
   );
 };
