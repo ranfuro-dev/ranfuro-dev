@@ -60,7 +60,7 @@ export const Projects = () =>
                                 aria-hidden="true"
                                 loading="lazy"
                                 decoding="async"
-                                className="absolute inset-0 w-full h-full object-cover opacity-0 transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none group-hover:scale-110 group-hover:opacity-100"
+                                className="absolute inset-0 w-full h-full object-cover opacity-0 transition-[opacity,transform] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:scale-110 group-hover:opacity-100"
                               />
                             )}
                             <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent opacity-60"/>
