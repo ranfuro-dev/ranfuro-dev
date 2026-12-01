@@ -52,7 +52,7 @@ export const Projects = () =>
                             alt={project.title}
                             loading="lazy"
                             decoding="async"
-                            className={`absolute inset-0 w-full h-full object-cover transition-[opacity,transform] duration-500 motion-reduce:transition-none group-hover:scale-105 ${project.hoverImage ? "group-hover:opacity-0" : ""}`}/>
+                            className={`absolute inset-0 w-full h-full object-cover transition-[opacity,transform] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none group-hover:scale-105 ${project.hoverImage ? "group-hover:opacity-0" : ""}`}/>
                             {project.hoverImage && (
                               <img
                                 src={project.hoverImage}
