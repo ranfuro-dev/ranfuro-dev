@@ -15,7 +15,7 @@ const projects = [
         title: "Rebyulusyon",
         description: "A web-based study platform for Filipino students to create subject-based flashcard reviewers, study with interactive cards, and track their learning progress. Users can keep reviewers private or share them publicly.",
         image: "/images/rebyulusyon.png",
-        tags: ["C#", "HTML", "CSS", "JavaScript", "ASP.NET Core Razor Pages", "ASP.NET Core Identity", "PostgreSQL", "Supabase", "EF Core", "Docker", "Render"],
+        tags: ["C#", "HTML", "CSS", "JavaScript", "ASP.NET Core Razor Pages", "ASP.NET Core Identity", "PostgreSQL", "Supabase", "EF Core", "Docker", "Render", "EmailJS"],
         link: "https://rebyulusyon.onrender.com/",
         github: "https://github.com/ranfuro-dev/Rebyulusyon", 
     },
